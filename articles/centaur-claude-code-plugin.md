@@ -1,5 +1,5 @@
 ---
-title: "Claude Code のプラグイン Centaur を公開しました"
+title: "Claude Code に issue 作りから実装、クロスレビュー、merge まで任せる強力なハーネス Centaur を公開しました"
 emoji: "🐎"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Codex", "AI", "AIエージェント", "個人開発"]
@@ -11,7 +11,7 @@ Claude Code のプラグイン、Centaur を公開しました。無料で、MIT
 
 https://github.com/receptron/centaur
 
-Claude Code に issue の番号を渡すと、issue を読んで、実装し、PR を開いて、merge するところまで進めてくれます。Centaur は、その流れの途中に、飛ばしてはいけない確認を決めておくためのプラグインです。
+Centaur は、Claude Code に入れて使うハーネスです。やりたいことを一文で渡すと issue を書き起こし、実装して PR を開き、書いた本人とは別の相手（Codex があれば別のモデル）にクロスレビューさせて、CI が通れば merge するところまで自動で進めます。すでにある issue の番号を渡しても同じです。その流れの途中には、飛ばしてはいけない確認を決めてあります。
 この記事では、作った理由と、入れ方、主な機能を紹介します。
 
 ## 作った理由
