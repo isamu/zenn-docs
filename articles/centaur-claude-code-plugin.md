@@ -3,7 +3,7 @@ title: "Claude Code のプラグイン Centaur を公開しました"
 emoji: "🐎"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Codex", "AI", "AIエージェント", "個人開発"]
-published: false
+published: true
 publication_name: "singularity"
 ---
 
