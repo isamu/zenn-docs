@@ -97,4 +97,3 @@ Centaur は、Claude Code に issue から merge までを任せるときに、�
 
 - リポジトリ: https://github.com/receptron/centaur
 - 文書サイト: https://receptron.github.io/centaur/ja/
-
