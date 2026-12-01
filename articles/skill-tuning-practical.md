@@ -1,6 +1,6 @@
 ---
 title: "スキル（SKILL.md）を良くする方法、写して使える形で ── 公式の指針、skill-creator、GEPA、論文から"
-emoji: "🛠"
+emoji: "🛠️"
 type: "tech"
 topics: ["ClaudeCode", "AgentSkills", "LLM", "GEPA", "プロンプト"]
 published: true
