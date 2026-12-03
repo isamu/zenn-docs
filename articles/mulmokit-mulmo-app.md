@@ -24,6 +24,7 @@ publication_name: "singularity"
 - [create-mulmoclaude-plugin の README](https://www.npmjs.com/package/create-mulmoclaude-plugin) — Mulmo App の雛形を作るコマンドの説明です
 - [MulmoClaude](https://github.com/receptron/mulmoclaude) と [MulmoTerminal](https://github.com/receptron/mulmoterminal) の README — Mulmo App を動かすアプリ側の説明です
 - [MulmoTerminal のガイド「プラグインを入れる」](https://www.mulmoterminal.com/guide/ja/installed-plugins.html) — Mulmo App の入れ方、使える枠、データの置き場所の説明です
+- [MulmoTerminal のガイド「Mulmo App と MulmoKit」](https://www.mulmoterminal.com/guide/ja/mulmo-apps.html)と[「コレクションからアプリにする」](https://www.mulmoterminal.com/guide/ja/from-collection.html) — 最初から入っている Mulmo App の一覧と、コレクションとの関係の説明です
 - [スキル `mulmoterminal-plugin-create`](https://github.com/receptron/mulmoterminal/blob/main/server/skills/mulmoterminal-plugin-create/SKILL.md) — MulmoTerminal の中の AI が Mulmo App を作るときに従う手順書です
 
 確認した時点の版は、gui-chat-protocol が 2.3.0、create-mulmoclaude-plugin が 0.2.0 です。
@@ -209,6 +210,24 @@ mulmoclaude --dev-plugin /abs/path/to/my-app    # 別のターミナルで
 gui-chat-protocol には、ファクトリ形のほかに `{ plugin }` オブジェクト形という書き方があります。既定のエクスポートとして `{ plugin }` を出し、その中に道具の定義と処理と画面のコンポーネントを持たせる形で、README の例や MulmoChat はこちらを使っています。
 
 この形は、ホストが自分のビルドに Mulmo App を取り込む場合のためのものです。MulmoClaude と MulmoTerminal は、インストールされたパッケージからこの形を読みません。この2つのホストで動かすなら、ファクトリ形か、`TOOL_DEFINITION` と道具の名前の関数を名前付きでエクスポートする形にする必要があります。雛形はファクトリ形で出力されるので、雛形から始めればこの点で詰まることはありません。
+
+## コレクションとの違い
+
+MulmoTerminal と MulmoClaude には、コレクションという機能もあります。本棚や出欠表のような記録の集まりを、AI と話すだけで作れる機能で、どちらもデータを画面で扱うので混同しやすいところです。
+
+MulmoTerminal のガイドでは、コレクションを表示し操作する部分そのものが、最初から入っている Mulmo App の1つとして挙げられています。本棚や出欠表といった個々のコレクションは、その Mulmo App が扱う定義とデータのほうに当たります。
+
+| | コレクション | Mulmo App |
+|---|---|---|
+| 正体 | 作業フォルダに置かれる定義とデータ。項目の形（`schema.json`）、AI への説明（`SKILL.md`）、記録（`records.jsonl`）、ビューとアクションのテンプレート | コード。npm のパッケージ1つか GitHub のリポジトリ1つで、AI が呼ぶ道具と画面を持つ |
+| 作り方 | AI と話すだけ。コードもビルドも要らない | 雛形からコードを書いてビルドし、作業フォルダに入れる。AI に書いてもらえるが、中身はコード |
+| 形を変える | 話せばその場で変わる | コードを直し、ビルドと入れ直しをする |
+| できること | 記録を集めて見る。表やカレンダーなど、コレクションの画面が用意している形で表示する | 独自の処理や画面、`fetch` での外のサービスの呼び出しなど、コードで書けることなら何でも |
+| 人に渡す | レジストリから取り込んでもらう。共有アプリとして、ブラウザで使えるように公開することもできる | `plugin add` で npm か GitHub のリリースから入れてもらう |
+
+記録を集めて見るだけなら、コレクションで足ります。話すだけで作れて、すぐに形を変えられるのが強みです。計算や外部の API のような決まった処理を持たせたいとき、コレクションの画面にない見せ方が要るとき、道具として人に配りたいときは、Mulmo App にすることになります。
+
+もう1つ、ガイドには「コレクションからアプリにする」という機能があります。試験中の設計図という機能の一部で、コレクションを元に、自分の PC や Firebase、Cloudflare、Supabase で動く独立したアプリを作ります。できあがるのは自分のコードとして持つアプリで、Mulmo App ではありません。元のコレクションとは同期されないので、行き先が違うことに注意してください。
 
 ## お金のこと
 
