@@ -23,6 +23,8 @@ publication_name: "singularity"
 - [spec/PLUGIN_RUNTIME.md](https://github.com/receptron/gui-chat-protocol/blob/main/spec/PLUGIN_RUNTIME.md) — Mulmo App がアプリ側から何を受け取れるかを定めた仕様です
 - [create-mulmoclaude-plugin の README](https://www.npmjs.com/package/create-mulmoclaude-plugin) — Mulmo App の雛形を作るコマンドの説明です
 - [MulmoClaude](https://github.com/receptron/mulmoclaude) と [MulmoTerminal](https://github.com/receptron/mulmoterminal) の README — Mulmo App を動かすアプリ側の説明です
+- [MulmoTerminal のガイド「プラグインを入れる」](https://www.mulmoterminal.com/guide/ja/installed-plugins.html) — Mulmo App の入れ方、使える枠、データの置き場所の説明です
+- [スキル `mulmoterminal-plugin-create`](https://github.com/receptron/mulmoterminal/blob/main/server/skills/mulmoterminal-plugin-create/SKILL.md) — MulmoTerminal の中の AI が Mulmo App を作るときに従う手順書です
 
 確認した時点の版は、gui-chat-protocol が 2.3.0、create-mulmoclaude-plugin が 0.2.0 です。
 
@@ -104,29 +106,92 @@ export default definePlugin((runtime) => {
 
 ファイルの置き場所や通信の作法をホストが用意するので、Mulmo App の側はやりたい処理と画面だけを書けばよい、というのがこの形の考え方です。
 
-## 作って試す
+## MulmoTerminal を用意する
 
-README は、空のフォルダからではなく雛形から始めるように書いています。動かすには Node.js が要ります。MulmoClaude と MulmoTerminal は、どちらも Node.js 24.15 以降を求めています。
+ここからは、MulmoTerminal で Mulmo App を作って使うまでを、MulmoTerminal の[ガイド](https://www.mulmoterminal.com/guide/ja/installed-plugins.html)と、作る作業を受け持つスキル `mulmoterminal-plugin-create` の中身に沿って紹介します。
 
-コマンドは、Windows なら PowerShell、Mac ならターミナルで打ちます。
+MulmoTerminal は、パソコンに入れてブラウザで開いて使います。Node.js 24.15 以降が要ります。Windows なら PowerShell、Mac ならターミナルで次のように打ちます。
+
+```bash
+npx mulmoterminal@latest
+```
+
+起動すると `Workspace: …` と作業フォルダが表示されます。入れた Mulmo App の記録 `plugins/plugins.json` も、Mulmo App が保存するデータも、この作業フォルダの中に置かれます。作業フォルダは `--cwd` で渡したフォルダ、環境変数 `CLAUDE_CWD`、どちらも無ければ実行したフォルダ、の順で決まります。MulmoClaude と Mulmo App を共有したいときは、ガイドのとおり MulmoClaude と同じフォルダ（変えていなければ `~/mulmoclaude`）を `--cwd` で渡して起動します。
+
+## MulmoTerminal で作る
+
+作り方は、AI に頼むだけです。作業フォルダで開いた Claude Code の枠に「Mulmo App を一緒に作りたい」と頼むか、設定 → モデルとサーバ → 入れたプラグイン にある「プラグインを作る」を押します。
+
+![MulmoTerminal の設定画面にある「プラグインを作る」ボタンと、プラグインを足す入力欄](/images/mulmokit-mulmo-app/make-plugin.png)
+*出典: MulmoTerminal ガイド*
+
+どちらでも、`mulmoterminal-plugin-create` というスキルが動きます。スキルには、相手がエンジニアとは限らないので、コードの話ではなく何に使うものかを聞くように書かれています。質問は1回に1つずつで、次のことを順に聞かれます。
+
+1. AI がどんなときにこれを呼べばよいか
+2. 呼ぶときに何を教えてもらう必要があるか
+3. 何を答えて、画面には何を出すか
+4. 何かを保存するか、画面にボタンを置くか
+5. 外のサービスを呼ぶか、それに鍵が要るか
+6. パッケージの名前と道具の名前、画面の言語
+
+聞き終わると、決まった内容が1画面にまとめて示され、了承するまでは何も書かれません。了承すると、AI が次の作業を進めます。
+
+- `npx create-mulmoclaude-plugin@latest` で雛形を作り、見本の処理を聞いた内容に置き換える
+- `yarn typecheck`、`yarn lint`、`yarn build` を通す。lint の設定は `node:fs` や `console`、素の `fetch` を使うと止めるので、ファイルや通信はホストから受け取った `runtime` を通すことになります
+- `npm pack` で固めて、`npx mulmoterminal@latest plugin add` で作業フォルダに入れる
+- 入ったことを確かめて、AI 自身が実際の入力で呼んでみる
+
+動いている MulmoTerminal は、少しすると入れたものを読み直します。すでに動いている Claude Code には道具の一覧が変わったことが伝わるので、同じ枠のまま新しい道具を呼べます。
+
+直したいところがあれば、そのまま枠の中で頼みます。スキルには、変更のたびにビルドから入れ直し、試し直すところまでを繰り返すように書かれています。
+
+AI に任せず手で作るときも、手順は同じです。雛形は、数を数えるだけの見本の Mulmo App です。サーバー側の `src/index.ts`、AI に渡す道具の定義を両側で共有する `src/definition.ts`、画面の `src/View.vue`、英語と日本語の訳語の表、ビルドと lint の設定まで入っています。
 
 ```bash
 npx create-mulmoclaude-plugin my-app
 cd my-app
 yarn install
 yarn build
-```
-
-雛形は、数を数えるだけの見本の Mulmo App です。サーバー側の `src/index.ts`、AI に渡す道具の定義を両側で共有する `src/definition.ts`、画面の `src/View.vue`、英語と日本語の訳語の表、ビルドと lint の設定まで入っています。見本の処理を、自分のやりたいことに置き換えていきます。
-
-できたものをホストで試す方法は2通りです。
-
-MulmoTerminal では、枠の中の AI に Mulmo App を一緒に作りたいと頼むか、設定画面の Installed plugins にある Make a plugin を押します。`mulmoterminal-plugin-create` というスキルが、何のためのアプリかを聞き、雛形を作り、ビルドして作業フォルダに入れ、呼び出して画面を開くところまで進めます。手で入れる場合は次のとおりで、動いているサーバーは再起動なしで読み込みます。
-
-```bash
 npm pack
 npx mulmoterminal@latest plugin add ./my-app-0.1.0.tgz --yes --cwd <作業フォルダ>
 ```
+
+`--cwd` を付けないと、コマンドを打ったフォルダの記録を書き換えてしまい、MulmoTerminal からは見えません。
+
+## MulmoTerminal で使う
+
+使い方も、頼むだけです。入れた Mulmo App でできることを AI に頼むと、AI がその道具を呼び、結果が枠の横の Canvas に画面として描かれます。ガイドには、天気の Mulmo App を呼んだときの画面が載っています。
+
+![ワークスペースの枠から天気の Mulmo App を呼び、右の Canvas に気温のグラフと予報のカードが出ているところ](/images/mulmokit-mulmo-app/canvas.png)
+*出典: MulmoTerminal ガイド*
+
+どの枠で使えるかは、ガイドに表があります。作業フォルダで開いた Claude、Codex、Copilot の枠では、何もしなくても使えます。別のプロジェクトのフォルダで開いた枠では、起動の画面で Installed plugins (plugins MCPs) をオンにしたときだけ使えます。シェルの枠では使えません。
+
+すでに動いていた Claude Code 以外の AI（Codex など）は、起動したときの道具の一覧のままです。新しく入れた Mulmo App を使うには、新しい枠を開き直します。
+
+人が作った Mulmo App を入れるときは、設定 → モデルとサーバ → 入れたプラグイン の「プラグインを足す」に npm のパッケージ名か `github:owner/repo#タグ` を入れて「確かめる」を押し、中身を確かめてから「入れる」を押します。コマンドなら次のとおりです。
+
+```bash
+npx mulmoterminal@latest plugin add @gui-chat-plugin/weather
+npx mulmoterminal@latest plugin add github:owner/repo#v1.0.0
+```
+
+ガイドは、入れた Mulmo App は人の書いたコードなので、信頼できるものだけを入れるように書いています。MulmoTerminal は入れた道具を確認なしで動かす一覧には入れませんが、AI の多くは何についても確認しない設定で起動されているので、入れることは AI にそれを動かさせることだと考えてください、という説明です。道具は MulmoTerminal のサーバーの中で動きます。
+
+## 人に配る
+
+作った Mulmo App を人に渡したいときも、枠の中で頼めば続きをスキルが進めます。npm のアカウントが無ければ GitHub のリリースを勧めるように書かれていて、リポジトリを作る、push する、タグを打つといった、何かを作ったり公開したりする手前では、毎回何をするかを示して了承を待ちます。
+
+雛形には、`v` で始まるタグを打つとビルドして `.tgz` をリリースに添付するワークフローが入っています。受け取る側は、そのリリースを指定して入れます。
+
+```bash
+npx mulmoterminal@latest plugin add github:<owner>/<repo>#v<版>
+npx mulmoclaude@latest plugin add github:<owner>/<repo>#v<版>
+```
+
+npm に出す場合、`npm publish` はログインとワンタイムコードを求めるので、AI ではなく自分で打つことになります。
+
+## MulmoClaude で作るとき
 
 MulmoClaude では、作業中のフォルダをそのまま読み込ませます。
 
@@ -136,8 +201,6 @@ mulmoclaude --dev-plugin /abs/path/to/my-app    # 別のターミナルで
 ```
 
 画面の変更はブラウザが自動で読み直します。サーバー側の `src/index.ts` を変えたときは、`mulmoclaude` の再起動が要ります。
-
-公開するときは npm に出すか、GitHub のリリースに置きます。雛形には、タグを打つとビルドしてリリースに添付するワークフローが入っています。
 
 ## 2つの形がある
 
