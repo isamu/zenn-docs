@@ -3,7 +3,7 @@ title: "pstack の全スキルを README と SKILL.md から読む ── 何を
 emoji: "🥔"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Cursor", "AIエージェント", "AgentSkills", "LLM"]
-published: false
+published: true
 publication_name: "singularity"
 ---
 
