@@ -3,7 +3,7 @@ title: "CLAUDE.md と AGENTS.md の最新の書き方 ── 論文7本と Anthr
 emoji: "📝"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Codex", "AIエージェント", "LLM", "プロンプト"]
-published: false
+published: true
 publication_name: "singularity"
 ---
 
