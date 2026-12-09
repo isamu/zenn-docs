@@ -47,16 +47,15 @@ Claude Code の中で、次の3行を実行します。
 
 Centaur の確認は、リポジトリの側に lint や型の検査、テスト、CI があってはじめて効きます。merge の条件は CI が全部合格することなので、CI が何も調べていなければ、緑になっても何も確かめたことになりません。
 
-そうした環境がまだ無いリポジトリなら、先に ever-better で整えておくのがおすすめです。これも僕が作った Claude Code のプラグインで、リポジトリに足りない品質の道具（ESLint や Prettier、型の検査など）を診断して入れ、その時点の違反の件数を上限として記録します。既存のコードの違反はその件数までは見逃し、新しく書いたコードにだけ全部のルールを当てるので、古いリポジトリにも初日から入れられます。
+そうした環境がまだ無いリポジトリなら、先に ever-better で整えておくのがおすすめです。ever-better は、リポジトリに足りない品質の道具（ESLint や Prettier、型の検査など）を診断して入れ、その時点の違反の件数を上限として記録します。既存のコードの違反はその件数までは見逃し、新しく書いたコードにだけ全部のルールを当てるので、古いリポジトリにも初日から入れられます。
 
-```text
-/plugin marketplace add isamu/ever-better
-/plugin install ever-better
-```
-
-入れたあとに「このレポに ever-better を回して」と頼むと、診断から道具の導入、件数の記録までを進めます。
+ever-better は Centaur に同梱しているので、別に入れる必要はありません（Node 22.18 以上が要ります）。Centaur を入れたあとに「このレポに ever-better を回して」と頼むと、診断から道具の導入、件数の記録までを進めます。
 
 https://github.com/isamu/ever-better
+
+Centaur でできることの全体は、使い方ガイドにまとめました。
+
+https://zenn.dev/singularity/articles/centaur-complete-guide
 
 ## /godmode と /mortal
 
