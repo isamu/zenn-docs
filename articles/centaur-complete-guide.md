@@ -1,5 +1,5 @@
 ---
-title: "Claude Code に開発をまるごと任せる Centaur の使い方ガイド ── 画面の確認から品質の底上げ、文章の検査まで全部"
+title: "ソフトウェアファクトリーは、入れるだけで建つ ── 1日500コミットを回したハーネスを全部入りで公開"
 emoji: "🐎"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Codex", "AI", "AIエージェント", "個人開発"]
@@ -7,9 +7,13 @@ published: true
 publication_name: "singularity"
 ---
 
-Claude Code のプラグイン Centaur に、画面の確認、品質の底上げ、文章の検査、アクセス方針との突き合わせを足しました。これで、ふだんの開発で頼みたくなることは、ほぼ一通り Centaur に任せられるようになりました。
+「1日500コミット」のシリーズで書いてきた開発のやり方は、いま「ソフトウェアファクトリー」と呼ばれているものと、ほぼ同じ形をしています。エージェントを並列に回し、人はコードを読まず、確かめる作業は機械に任せる、というやり方です。
+
+ただ、それを支える足回り（ハーネス）を一から組むのは大変です。シリーズでは、その説明に何本も記事を使いました。そこで、計画、実装、確認、レビュー、CI、merge、品質の底上げ、文章の検査までを全部まとめて、Claude Code に入れるだけで使える形にしました。それが Centaur です。**入れて3行打てば、同じ流れをすぐ回せます。**
 
 https://github.com/receptron/centaur
+
+今回、画面の確認、品質の底上げ、文章の検査、アクセス方針との突き合わせを足しました。これで、ふだんの開発で頼みたくなることは、ほぼ一通り Centaur に任せられるようになりました。
 
 この記事では、Centaur でできることを全部、初めての人にも分かるように順番に紹介します。最初の紹介記事は次にあります。
 
@@ -29,6 +33,8 @@ https://zenn.dev/singularity/articles/centaur-claude-code-plugin
 | CI | PR が出るたびに GitHub の上で自動で走る検査。テストや lint（書き方の検査）を流す |
 | merge | PR の変更を本体（`main` ブランチ）に取り込むこと |
 | Codex | OpenAI の開発用 AI。Centaur では「書いた本人とは別のモデル」としてレビュー役に使う |
+| ハーネス | エージェントを囲む環境。使える道具、作業する場所、「終わった」と判定する関門をまとめたもの |
+| ソフトウェアファクトリー | ハーネス付きのエージェントを並列に回し、関門を通ったものだけを出す仕組み。詳しくは次の節 |
 
 ## Centaur とは
 
@@ -37,6 +43,47 @@ Centaur は、Claude Code に「issue から merge まで」を任せるため�
 ただし、速さのために確認を飛ばすことはしません。AI に任せた変更で困るのは、「実装しました。テストも通りました」という説明がもっともらしいのに、ときどき事実と違うことです。Centaur は、説明を信じてもらう代わりに、確かめた結果を PR に付けさせます。
 
 名前は、チェスで人間とコンピュータが組んで指す形式を「ケンタウロス」と呼ぶことから取りました。人間が決めるべきことは人間が決め、確かめる作業はエージェントが引き受けます。
+
+## ソフトウェアファクトリーとは（調べた結果）
+
+この節には、次の二つの一次資料に書いてあることだけをまとめます。
+
+- [StrongDM AI の Software Factory](https://factory.strongdm.ai/)：StrongDM の AI チームが、自分たちの開発のやり方を公開したページ。2026年2月6日公開。チームの発足は2025年7月14日と書かれています
+- [Addy Osmani「Software Factories, Light and Dark」](https://addyosmani.com/blog/software-factories/)：この言葉の意味を整理した記事。2026年7月20日公開
+
+StrongDM のページは、決まりを二つ掲げています。
+
+- コードを人が書いてはならない
+- コードを人がレビューしてはならない
+
+あわせて、「エンジニア1人あたり、その日に少なくとも1,000ドル分のトークンを使っていなければ、改善の余地がある」とも書いています。
+
+Osmani の記事は、言葉を三段に分けています。
+
+| 段 | 意味 |
+|---|---|
+| ループ | 一つのエージェントが、調べて、手を動かして、結果を確かめることを繰り返す単位 |
+| ハーネス | ループを囲む環境。使える道具、作業する場所、実行をまたぐ記憶、「終わった」と判定する関門 |
+| ファクトリー | ハーネス付きのループを並列に回し、作業の列から仕事を流し込み、関門を通ったものだけを出す仕組み |
+
+そのうえで、誰もコードを読まずに出すものを「ダーク」、人が読んでから出すものを「ライト」と呼んでいます。全部をどちらかに寄せるのは失敗のもとで、確かめるのが安くて確実な部分だけをダークにするべきだ、というのが記事の主張です。
+
+## シリーズと Centaur の位置（ここからは私たちの意見）
+
+「1日500コミット」のシリーズで書いてきたことを、この三段に当てはめると次のようになります。
+
+| 段 | シリーズでやってきたこと | Centaur で受け持つスキル |
+|---|---|---|
+| ループ | エージェント1本が issue を一つ受け、計画して実装し、確かめる | `/godmode`、`/mortal` |
+| ハーネス | lint の件数の上限、重複の検出、別のモデルによるレビュー、merge する commit での CI | `/ever-better`、`/codex-cross-review`、`/ci-parity` ほか |
+| ファクトリー | 自作のターミナルでエージェントを並列に回し、詰まったところだけ人が判断する | Centaur の外（[MulmoTerminal](https://zenn.dev/singularity/articles/diy-terminal-500-commits) など） |
+
+StrongDM と違うところも二つあります。
+
+- **人が見る場所。** シリーズでは[コードを読むのはやめました](https://zenn.dev/singularity/articles/stopped-reviewing-my-code)が、何を作るか、確かめられなかったことをどう扱うかは人が決めます。Osmani の言葉で言えば、コードを読む工程はダーク、その外側はライトです
+- **費用。** StrongDM の目安は1人1日1,000ドル分のトークンです。シリーズは Claude Code の定額プランの範囲で回してきました。並列度を上げて詰まったのは、お金の上限ではなく[レート制限と契約数](https://zenn.dev/singularity/articles/bottleneck-descends)でした
+
+Claude Code のプラグインという仕組み自体は、前からあるものです。Centaur で新しいのは、ループとハーネスの部分を、ばらばらの道具ではなく一式のハーネスとしてまとめたことです。計画から merge まで、品質の底上げや文章の検査まで含めて、一つ入れれば揃います。自分で一から組まなくても、入れるだけで同じ流れを回せます。
 
 ## 用意するもの
 
@@ -354,3 +401,23 @@ Centaur を入れると、Claude Code に「issue から merge まで」を任�
 
 - リポジトリ: https://github.com/receptron/centaur
 - 文書サイト: https://receptron.github.io/centaur/ja/
+
+---
+
+## 関連記事
+
+AI に思い切り書かせるための11本です。どこから読んでも大丈夫ですが、この順に並んでいます。
+
+1. [ターミナルを自作したら、1日のコミット数が500を超えて、生産性がバグった話](https://zenn.dev/singularity/articles/diy-terminal-500-commits) — 並列運用の始まり。道具そのものを作った話
+2. [1日500コミットは、もう読めない ── だからコードレビューをやめた](https://zenn.dev/singularity/articles/stopped-reviewing-my-code) — 読まなくても壊れない仕組みの全体像
+3. [ユーザーの困りごとは、その日のうちに直す ── 中央値1.2時間、最速9分](https://zenn.dev/singularity/articles/issue-median-one-hour) — 機械に移せなかったものは何か
+4. [strict を入れても as は止まらない ── ESLint と tsconfig の「入れたつもり」を数える](https://zenn.dev/singularity/articles/what-else-was-off) — 規約に書いても、機械が止めていなければ守られない
+5. [AIでがんがん書く時代の「きれいなコード」の守り方](https://zenn.dev/singularity/articles/clean-code-ci-for-ai-era) — ESLint / SonarJS / jscpd / knip を CI に置く実装編
+6. [jscpd で重複コードを機械的に潰す](https://zenn.dev/singularity/articles/jscpd-dry-detection-mono) — 重複検出の詳細。全体監査と CI 差分チェックの二段構え
+7. [AIに大きな仕様書を渡して一気に作らせるのは、宝くじを買うようなものです](https://zenn.dev/singularity/articles/small-teams-ai) — そもそも作る前に、どこまで決めておくのか
+8. [1日500コミットを日常にするツールを作りました ── これを使えばだれでも余裕です](https://zenn.dev/singularity/articles/ever-better-pm2) — その足回りを作る道具。★43,000のOSSで実測した記録つき
+9. [1日500コミットを続けたら、Macが熱で落ちるようになりました](https://zenn.dev/singularity/articles/bottleneck-descends) — 速くしたら何が壊れたか。認知から物理まで、詰まる場所が降りていく話
+10. [バイブコーディングを6週間続けたら、Mac の起動が20分かかるようになった](https://zenn.dev/singularity/articles/vibe-coding-mac-boot-20min) — 壊れたのは Mac ではなかった。溜め続けた一時ファイルの話
+11. **ソフトウェアファクトリーは、入れるだけで建つ ── 1日500コミットを回したハーネスを全部入りで公開** ← **いまここ**
+
+**1〜8 で書いてきた足回りを、ハーネスとして一式にまとめたのがこの記事です。**
