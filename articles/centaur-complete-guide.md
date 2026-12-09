@@ -3,7 +3,7 @@ title: "Claude Code に開発をまるごと任せる Centaur の使い方ガイ
 emoji: "🐎"
 type: "tech" # tech: 技術記事 / idea: アイデア
 topics: ["ClaudeCode", "Codex", "AI", "AIエージェント", "個人開発"]
-published: false
+published: true
 publication_name: "singularity"
 ---
 
