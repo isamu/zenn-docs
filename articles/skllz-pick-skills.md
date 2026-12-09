@@ -7,40 +7,86 @@ published: false
 publication_name: "singularity"
 ---
 
-`~/.claude/skills` に、自分で書いた skill が75個あります。
+## 出発点：自作の skill と、そのプラグイン版
 
-その中で出来のいいものを、[Centaur](https://zenn.dev/singularity/articles/centaur-complete-guide) というプラグインに切り出して公開しました。すると困ったことが起きます。Centaur を入れると、**同じ名前の skill が17個、二重に読み込まれる**のです。
+僕は Claude Code の skill を自分で書いています。`~/.claude/skills` に置いた、自分用の skill です。今は75個あります。
 
-`refactor-safely` と `centaur:refactor-safely`。`codex-cross-review` と `centaur:codex-cross-review`。
+使っているうちに出来のいいものが出てくるので、それを [Centaur](https://zenn.dev/singularity/articles/centaur-complete-guide) というプラグインにまとめて公開しました。ほかの人にも使ってもらうためです。
 
-しかも中身を比べると、**17個とも違っていました。** Centaur に出すときに書き直したので、手元に残っている古いほうとは別物になっています。どちらが呼ばれるかは、そのときの Claude しだいです。
+ここから管理がややこしくなりました。**同じ skill が、二つの形で手元にある**のです。`~/.claude/skills` にある自分用の元の skill と、それを書き直して Centaur に入れたプラグイン版です。
 
-## プラグインは「全部か、なしか」
+Centaur を入れると、両方が読み込まれます。`refactor-safely` と `centaur:refactor-safely`、`codex-cross-review` と `centaur:codex-cross-review` のように、**同じ名前の skill が17個、二重に並びました。**
 
-素直に考えれば、重なっている側を片方止めればいいはずです。ところが、それができません。
+元の skill を消せば済む、という話でもありません。手元には Centaur に入れていない skill が58個あって、それは毎日使います。そのうえ skill は今も育てている途中で、Centaur の側で直したり、手元の側で試したりしています。どれを使い、どれを直すのか、だんだん分からなくなっていきました。
 
-- Claude Code は、プラグインを**まるごと**オンかオフにすることしかできません
+出発点はもう一つあります。**公開されているプラグインの、一部だけを使いたい**ことです。
+
+たとえば anthropics/skills には、文書や表計算を扱う skill がたくさん入っています。僕が使いたいのは、そのうち PowerPoint を作る `pptx` だけです。でもプラグインとして入れると、使わない skill も全部ついてきます。使わない skill でも、説明文は毎回のコンテキストに載ります。
+
+やりたいことをまとめると、こうです。
+
+- **Centaur にあるものは Centaur 版を使い、ないものは自分の skill から使う**
+- **公開されているプラグインからは、欲しい skill だけを借りる**
+
+どちらも、今の仕組みではできませんでした。
+
+## 通常のプラグインでは、1つずつ止められない
+
+Claude Code が skill を読み込む場所は三つあります。
+
+| 置き場所 | 例 | 一覧での名前 |
+|---|---|---|
+| 自分のフォルダ | `~/.claude/skills/<skill>/SKILL.md` | `<skill>` |
+| プロジェクト | `.claude/skills/<skill>/SKILL.md` | `<skill>` |
+| プラグイン | `/plugin install` で入れる | `<プラグイン名>:<skill>` |
+
+プラグインのよいところは、skill が使うスクリプトや説明書を一緒に持ち運べることです。skill は `${CLAUDE_PLUGIN_ROOT}` を通してプラグインの中のファイルを読みます。
+
+ただ、プラグインは**全部か、なしか**です。
+
+- 入り切りできるのはプラグインまるごとだけで、中の skill を1つだけ止めることはできません
 - skill を1つずつ止める設定（`skillOverrides`）は、プラグインの skill には効きません
-- 権限の設定で `Skill(name)` を拒否すれば呼ばれなくはなりますが、一覧には残り、説明文は毎回コンテキストを食います
+- 権限の設定で `Skill(name)` を拒否すれば呼ばれなくはなりますが、一覧には残り、説明文は毎回コンテキストを使います
+- 自分のフォルダとプラグインに同じ名前があれば、両方が読み込まれます
 
-自分の側を消せば済む、という話でもありません。手元には Centaur に入っていない skill が58個あり、それはそれで使います。公開リポジトリの skill を1つだけ借りたいこともあります（僕の場合は anthropics/skills の `pptx`）。
+困っているのは僕だけではありません。本家の anthropics/claude-code には、同じ要望の issue がいくつも立っています（2026年12月10日時点）。
 
-欲しいのは、**いくつもの出どころから skill を1つずつ選んで、1つにまとめる**ことでした。
+- [#14920 Add ability to disable individual Claude plugin skills](https://github.com/anthropics/claude-code/issues/14920)（open、👍105）
+- [#98220 Let `skillOverrides` disable individual plugin skills](https://github.com/anthropics/claude-code/issues/98220)（open）
+- [#22345 Plugin skills don't support `disable-model-invocation` like user skills do](https://github.com/anthropics/claude-code/issues/22345)（open）
+- ほかに [#43928](https://github.com/anthropics/claude-code/issues/43928)、[#82424](https://github.com/anthropics/claude-code/issues/82424)、[#101061](https://github.com/anthropics/claude-code/issues/101061) など、skill を1つずつ入り切りしたいという要望が続いています
 
-## 1つだけ取り出すと、壊れる
+本体で対応されれば、いちばんいい話です。ただ、それを待つ間も skill は増え続けます。
 
-skill を1つずつ入れる道具はすでにあります（Vercel の `skills` など）。でも、プラグインの skill を1つだけ取り出すと、壊れることが多いのです。
+## Vercel の `skills` では、プラグインから外すと壊れる
 
-Centaur の skill の多くは、自分のフォルダの外を参照しています。
+skill を1つずつ入れる道具もあります。Vercel の [`skills`](https://github.com/vercel-labs/skills)（`npx skills add <repo>`）です。リポジトリから skill を選んで入れられ、Claude Code だけでなく Codex や Cursor など、たくさんのエージェントに同時に入れられます。いろいろなエージェントで同じ skill を使いたいなら、こちらが向いています。
+
+ただ、Claude Code のプラグインの skill を入れようとすると、困ることが二つあります。
+
+一つめは、**skill がプラグインから切り離されること**です。入るのは skill 自身のフォルダだけです。Centaur の skill の多くは、自分のフォルダの外を参照しています。
 
 ```
 ${CLAUDE_PLUGIN_ROOT}/docs/codex-cli.md
 ${CLAUDE_PLUGIN_ROOT}/tools/ever-better/src/cli.ts
 ```
 
-プラグインの中なら、これはプラグインの根元を指して解決します。skill のフォルダだけを写すと、参照先はついてきません。指示は残るのに、指示が指している説明書や道具が消えます。数えてみると、Centaur の33個のうち22個がこの形でした。
+プラグインの中なら、これはプラグインの根元を指します。skill だけを取り出すと、参照先がついてきません。指示は残るのに、指示が指している説明書や道具がない状態になります。数えてみると、Centaur の33個のうち22個がこの形でした。
 
-もう一つ、同じ名前の skill を2つ入れると、後から入れたほうが上書きします。何も言わずに。
+二つめは、**名前の衝突が見えないこと**です。どの出どころの skill も、自分の skill と同じ一つの場所に並びます。二つの出どころが同じ名前の skill を持っていると、後から入れたほうが前のものを上書きします。
+
+## 三つを並べると
+
+| | 通常のプラグイン | Vercel `skills` | skllz |
+|---|---|---|---|
+| 選ぶ単位 | プラグインまるごと | skill 1つずつ | skill 1つずつ、または出どころまるごと |
+| 1つだけ止めて、また戻す | できない | 消して、入れ直す | `off` / `on`（選んだ状態を覚えている） |
+| 同じ名前が二つ | 両方読み込まれる | 後から入れたほうが上書き | 書き出しを止めて、両方の名前を出す |
+| skill の外のファイル | プラグインと一緒に入る | 入らない | 宣言すれば一緒に写す。宣言のない参照は警告 |
+| 本家で skill が増えたら | 次の更新で読み込まれる | `update --discover` で入る | 知らせるだけで、最初はオフ |
+| 対応するエージェント | Claude Code | たくさん | Claude Code |
+
+skllz がやっているのは、出どころは**まるごと**持っておき、その中から選んだものだけで**自分のプラグインを1つ組み立てる**ことです。
 
 ## skllz
 
@@ -175,7 +221,7 @@ Claude Code を再起動すると、skill の一覧に `mine:refactor-safely`、
 
 僕は skill を作りながら、同じ skill を毎日使っています。Centaur の skill は Centaur のリポジトリで直し、手元にしかない skill は dotfiles で直します。直したものを、別のセッションですぐに使います。作る場所と使う場所が同じだと、この二つが混ざります。
 
-冒頭の17個のずれが、まさにそれでした。Centaur に移してからは Centaur の側で直していたのに、毎日読み込まれていたのは手元に残った古いほうです。直したつもりの skill を、直す前の版で使い続けていたことになります。
+冒頭の17個の重なりも、元はこれでした。Centaur に移してからは Centaur の側で直していたのに、毎日読み込まれていたのは手元に残った古いほうです。直したつもりの skill を、直す前の版で使い続けていたことになります。
 
 逆向きもありました。今回の整理の途中で、dotfiles 側の `skill-gepa` に書きかけの変更が残っているのに気づきました。作業途中のものが、そのまま毎日の作業に読み込まれていたわけです。
 
