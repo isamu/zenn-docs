@@ -4,6 +4,7 @@ emoji: "🧺"
 type: "tech"
 topics: ["ClaudeCode", "AI", "vibecoding", "個人開発", "OSS"]
 published: true
+published_at: "2026-12-10 14:40"
 publication_name: "singularity"
 ---
 
