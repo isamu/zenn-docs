@@ -3,7 +3,7 @@ title: "Claude Code の skill を、プラグインをまたいで1つずつ選�
 emoji: "🧺"
 type: "tech"
 topics: ["ClaudeCode", "AI", "vibecoding", "個人開発", "OSS"]
-published: false
+published: true
 publication_name: "singularity"
 ---
 
@@ -327,7 +327,7 @@ would link 69 skill(s) into /Users/you/.claude/skills
 would write 22 skill(s) and 149 file(s) to /Users/you/.claude/skills/mine
   blast-radius  <- centaur/blast-radius
   …
-y writes the plugin  ·  any other key goes back
+y applies  ·  any other key goes back
 ```
 
 この画面で `y` を押すと書き出し、ほかのキーを押すと何も書かずに戻ります。書き出せない理由（名前の衝突など）があるときは、その理由が表示され、`y` を押しても書き出しません。
