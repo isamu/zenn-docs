@@ -82,12 +82,12 @@ ${CLAUDE_PLUGIN_ROOT}/tools/ever-better/src/cli.ts
 |---|---|---|---|
 | 選ぶ単位 | プラグインまるごと | skill 1つずつ | skill 1つずつ、または出どころまるごと |
 | 1つだけ止めて、また戻す | できない | 消して、入れ直す | `off` / `on`（選んだ状態を覚えている） |
-| 同じ名前が二つ | 両方読み込まれる | 後から入れたほうが上書き | 書き出しを止めて、両方の名前を出す |
-| skill の外のファイル | プラグインと一緒に入る | 入らない | 宣言すれば一緒に写す。宣言のない参照は警告 |
+| 同じ名前が二つ | 両方読み込まれる | 後から入れたほうが上書き | `<出どころ>-<skill>` に名前を変えて、そう知らせる |
+| skill の外のファイル | プラグインと一緒に入る | 入らない | その skill だけ自分のプラグインに入れ、宣言したファイルも写す。宣言のない参照は警告 |
 | 取ってきたリポジトリに skill が増えたとき | プラグインの次の更新で読み込まれる | `update --discover` で入る | `update` が知らせる。最初はオフ |
 | 対応するエージェント | Claude Code | Claude Code・Codex・Cursor ほか数十種類 | Claude Code |
 
-skllz がやっているのは、出どころは**まるごと**持っておき、その中から選んだものだけで**自分のプラグインを1つ組み立てる**ことです。
+skllz がやっているのは、出どころは**まるごと**持っておき、その中から選んだものだけを **`~/.claude/skills` に置く**ことです。
 
 ## skllz
 
@@ -104,21 +104,27 @@ npx skllz apply      # 書き出す
 
 1. 出どころを足します。git のリポジトリなら `~/.skllz` に clone し、手元のフォルダならその場で読みます
 2. 出どころごと、skill ごとにオン・オフします
-3. オンのものを1つのプラグインにまとめて、`~/.claude/skills/<名前>/` に書き出します
+3. オンのものを `~/.claude/skills/` に置きます
 
-書き出し先は `~/.claude/skills/<名前>/` です。`~/.claude/skills/` の下に `.claude-plugin/plugin.json` を持ったフォルダがあると、Claude Code は次のセッションでそれを `<名前>@skills-dir` というプラグインとして読み込みます。インストールの操作は要りません。選んだ skill は全部 `<名前>:<skill>` という1つの名前空間に入ります。
+置き方は2通りあります（0.2.0 から）。
+
+ふつうの skill は、出どころの skill フォルダへの**シンボリックリンク**として `~/.claude/skills/<skill>` に置きます。自分で置いた skill と同じ扱いなので、`/<skill>` という自分の名前のまま読み込まれます。
+
+`${CLAUDE_PLUGIN_ROOT}` でプラグインの中のファイルを読む skill だけは、リンクでは動きません。そういう skill は `~/.claude/skills/<名前>/` に作る**自分のプラグイン**に、参照するファイルと一緒にコピーします。`~/.claude/skills/` の下に `.claude-plugin/plugin.json` を持ったフォルダがあると、Claude Code は次のセッションでそれを `<名前>@skills-dir` というプラグインとして読み込みます。インストールの操作は要りません。こちらの skill は `<名前>:<skill>` という名前になります。
 
 そのうえで、さっきの困りごとに一つずつ答えています。
 
-名前が重なったら、書き出しを止めます。どちらかをオフにするか、`skllz rename` で片方に別の名前を付けるまで先に進みません。黙って上書きはしません。
+名前が重なったら、重なった skill を `<出どころ>-<skill>` という名前で置き、そう知らせます。`~/.claude/skills` に自分で置いたフォルダと重なったときも同じで、自分のフォルダには触りません。`skllz rename` で自分で付けた名前は変えません。黙って上書きはしません。
 
-参照しているファイルは、一緒に写します。skill の横に `skill-deps.json` を置くか、skllz の設定に書けば、`docs/` や `tools/` のファイルを同じ位置に写します。宣言されていない参照は、書き出す前に警告します。
+参照しているファイルは、一緒に写します。skill の横に `skill-deps.json` を置くか、skllz の設定に書けば、`docs/` や `tools/` のファイルを、プラグインの中の同じ位置に写します。宣言されていない参照は、書き出す前に警告します。
 
-skill はシンボリックリンクではなくコピーで書き出します。取ってきたリポジトリで skill が書き換わったり、移動したり、消えたりしても、次に `skllz apply` を実行するまで、読み込まれる skill は変わりません。取ってきたリポジトリの更新を取り込む手順は、あとの「更新と、画面での管理」に書きます。
+リンクで置いた skill は、出どころの今の中身がそのまま読み込まれます。手元のフォルダの出どころを直せば次のセッションから、git の出どころなら `skllz update` で取り込んだ時点から変わります。プラグインに入れた skill はコピーなので、次に `skllz apply` を実行するまで変わりません。取ってきたリポジトリの更新を取り込む手順は、あとの「更新と、画面での管理」に書きます。
+
+skllz は自分が作ったリンクを `~/.skllz/links.json` に記録していて、消すのはそこに記録したリンクだけです。
 
 ## 自分の環境を整理した
 
-ここからは、今日実際にやった整理の記録です。方針はこうでした。
+ここからは、実際にやった整理の記録です。最初は skllz 0.1.0 で、全部を1つのプラグインに書き出していました。0.2.0 で直下に置く形に変えた話は、このあとの「0.2.0 で、直下に置く」に書きます。方針はこうでした。
 
 - Centaur にあるものは Centaur 版を使う
 - Centaur にないものは、手元の skill から取り込む
@@ -130,7 +136,7 @@ skill はシンボリックリンクではなくコピーで書き出します�
 
 `~/.claude/skills` は、dotfiles のリポジトリ（公開）へのシンボリックリンクです。中の75個のうち、git に登録しているのが25個で、これは公開してよいもの。残りの50個は登録していない、非公開のものです。
 
-ここで落とし穴があります。skllz の書き出し先の既定は `~/.claude/skills/<名前>/` です。リンクのままだと、**書き出したプラグインが公開リポジトリの中にできてしまいます。** 中には非公開の skill も入ります。うっかり `git add` すれば公開です。
+ここで落とし穴があります。skllz の書き出し先は `~/.claude/skills/` の中です。リンクのままだと、**書き出したものが公開リポジトリの中にできてしまいます。** 中には非公開の skill も入ります。うっかり `git add` すれば公開です。
 
 （skllz 自身も、書き出し先が git の作業ツリーの中だと警告を出します。今回はそれに救われました。）
 
@@ -180,7 +186,7 @@ skllz  plugin mine  ·  91 skill(s) on
 
 Centaur の22個が参照しているファイルは、`skllz deps suggest` で skill ごとに洗い出して、skllz の設定に書きました。`tools/ever-better/` のようにフォルダごと要るものは、フォルダ単位で指定します。
 
-書き出してみると、こうなりました。
+書き出してみると、こうなりました（0.1.0 のときの出力です）。
 
 ```
 $ npx skllz apply
@@ -202,9 +208,48 @@ npx skllz apply
 
 Centaur と重なっていた ever-better 系の skill は、別のプラグインとしても入れていました。そちらは `npx skllz plugins off ever-better@ever-better` で止めました。
 
+### 0.2.0 で、直下に置く
+
+0.1.0 の形だと、選んだ skill は全部 `mine:` 付きの名前になります。自分の skill まで `/mine:cloudflare` になるのではなく、直下の skill はこれまでどおりの名前で使いたい。そこで 0.2.0 では、プラグインのファイルが要らない skill をシンボリックリンクで直下に置くようにしました。
+
+設定はそのままで、`apply` をもう一度実行するだけです。先に `--dry-run` で分かれ方を見ました。
+
+```
+$ npx skllz apply --dry-run
+would link 69 skill(s) into /Users/you/.claude/skills
+  adopt-from-sibling  <- public/adopt-from-sibling
+  agents-sdk  <- private/agents-sdk
+  …
+would write 22 skill(s) and 149 file(s) to /Users/you/.claude/skills/mine
+  blast-radius  <- centaur/blast-radius
+  …
+```
+
+91個のうち69個が直下へのリンクに、22個がプラグイン `mine` に残りました。残った22個は、Centaur の中で `${CLAUDE_PLUGIN_ROOT}` を通して説明書やスクリプトを読む skill です。数は、さきほど数えた「22個が自分のフォルダより外にあるファイルを参照している」と一致します。
+
+直下はこうなります。
+
+```
+~/.claude/skills/
+  pptx -> ~/.skllz/sources/anthropic/skills/pptx
+  refactor-safely -> ~/.skllz/sources/centaur/skills/refactor-safely
+  agents-sdk -> ~/private-skills/agents-sdk
+  …
+  mine/                     プラグイン。22個
+```
+
+`skllz status` も、リンクの行が増えました。
+
+```
+$ npx skllz status
+plugin: mine -> /Users/you/.claude/skills/mine (up to date)
+links: 69 skill(s) in /Users/you/.claude/skills
+skills on: 91, 149 declared file(s)
+```
+
 ## 結果
 
-Claude Code を再起動すると、skill の一覧に `mine:refactor-safely`、`mine:cloudflare`、`mine:pptx` ……と並びました。
+0.1.0 で書き出して Claude Code を再起動すると、skill の一覧に `mine:refactor-safely`、`mine:cloudflare`、`mine:pptx` ……と並びました。
 
 `/refactor` と打つと、候補は1つだけです。
 
@@ -213,6 +258,8 @@ Claude Code を再起動すると、skill の一覧に `mine:refactor-safely`、
 ```
 
 二重読み込みは消えました。括弧の中にあるとおり、前に `mine:` を付けない名前でもメニューから見つかります。
+
+0.2.0 で `apply` し直して再起動すると、リンクで置いた69個は `refactor-safely`、`cloudflare`、`pptx` のように、前に何も付かない名前で並びました。`mine:` が付くのは、プラグインに残した22個だけです。自分で書いた skill は、skllz を入れる前と同じ名前で呼べます。
 
 一つだけ、一覧に出てこない skill がありました。Centaur の `setup` です。これは `SKILL.md` に `disable-model-invocation: true` と書いてある skill で、人が `/mine:setup` と打ったときだけ動きます。Claude が自分の判断で呼ぶ一覧には、もともと出ない種類です。
 
@@ -239,17 +286,18 @@ centaur: 3 change(s)
 
 `+` は増えた skill です。最初はオフなので、`skllz on` でオンにするまで読み込まれません。`-` は消えた skill で、オンにしていた場合は `apply` と `status` が警告します。`~` は中身が変わった skill で、次の `apply` で新しい中身が書き出されます。
 
-`update` は、書き出したプラグインを書き換えません。表示を読んでから `npx skllz apply` を実行すると、プラグインが更新されます。
+リンクで置いた skill は出どころを直接指しているので、`update` で取り込んだ中身がそのまま次のセッションから使われます。プラグインに入れた skill はコピーなので、`update` だけでは変わりません。表示を読んでから `npx skllz apply` を実行すると、プラグインが更新されます。増えた skill をオンにしたときや、消えた skill のリンクを外すときも `apply` です。
 
 今の状態は `skllz status` で確かめられます。
 
 ```
 $ npx skllz status
 plugin: mine -> /Users/you/.claude/skills/mine (up to date)
+links: 69 skill(s) in /Users/you/.claude/skills
 skills on: 91, 149 declared file(s)
 ```
 
-`up to date` は、書き出したプラグインが今の設定と一致しているという意味です。
+`up to date` は、置いたリンクと書き出したプラグインが、今の設定と一致しているという意味です。
 
 ### 画面で管理する
 
@@ -271,11 +319,12 @@ skills on: 91, 149 declared file(s)
 ```
 skllz  plugin mine  ·  91 skill(s) on
 what skllz apply would write
-would write 91 skill(s) and 149 file(s) to /Users/you/.claude/skills/mine
+would link 69 skill(s) into /Users/you/.claude/skills
   adopt-from-sibling  <- public/adopt-from-sibling
   agents-sdk  <- private/agents-sdk
   auto-drive  <- public/auto-drive
-  basin  <- private/basin
+  …
+would write 22 skill(s) and 149 file(s) to /Users/you/.claude/skills/mine
   blast-radius  <- centaur/blast-radius
   …
 y writes the plugin  ·  any other key goes back
@@ -293,11 +342,26 @@ y writes the plugin  ·  any other key goes back
 
 skllz を入れてからは、どの版を使うかを出どころで決めています。
 
-普段使いの Centaur は、GitHub から clone したものです。手元の作業コピーで直している途中の変更は、push して `skllz update` と `skllz apply` を通るまで使われません。「使う」のは公開した版だけ、ということです。
+普段使いの Centaur は、GitHub から clone したものです。手元の作業コピーで直している途中の変更は、push して `skllz update` を通るまで使われません（プラグインに入れた skill は、さらに `skllz apply` まで）。「使う」のは公開した版だけ、ということです。
 
-書きかけをすぐに試したいときは、作業コピーのフォルダも出どころとして足せます。同じ名前がぶつかると書き出しが止まるので、`skllz rename` で試す側に別の名前（たとえば `refactor-safely-dev`）を付ければ、新旧を並べて使い比べられます。
+書きかけをすぐに試したいときは、作業コピーのフォルダも出どころとして足せます。同じ名前がぶつかると両方が `<出どころ>-<skill>` に変わるので、`skllz rename` で試す側に別の名前（たとえば `refactor-safely-dev`）を付けておけば、元の名前はそのままで、新旧を並べて使い比べられます。
 
-もう一つ気をつけているのは、書き出した `~/.claude/skills/mine/` の中を直さないことです。中身はコピーなので、そこを直しても出どころには戻りませんし、次の `apply` で置き換わります。直すのは、いつも出どころの側です。
+もう一つ気をつけているのは、`~/.claude/skills` の中から skill を直さないことです。プラグイン `mine` の中はコピーなので、直しても出どころには戻らず、次の `apply` で置き換わります。リンクのほうは逆に、出どころそのものです。git の出どころなら直す先は `~/.skllz/sources/` の clone で、次の `skllz update` の `git pull` とぶつかります。直すのは、いつも出どころの作業コピーの側です。
+
+## プラグインや `skills` から移る
+
+もうプラグインや Vercel の `skills` で skill を入れている場合は、そこから skllz に移すコマンドがあります（0.2.0 から）。
+
+```bash
+npx skllz import plugin          # 入れているプラグインを、出どころとして足す
+npx skllz import skills          # skills が入れたものを、出どころとして足す
+```
+
+`import plugin` は、入れているプラグインごとに、マーケットプレイスが指している git リポジトリを出どころとして足します。マーケットプレイスがプラグインの skill を列挙していれば、その skill だけをオンにします。そのうえで、入れていたプラグインのほうを止めます（`claude plugin disable` と同じです）。止めたものは `npx skllz plugins restore` で元に戻せます。
+
+`import skills` は、`skills` の記録（lock ファイル）を読んで、リポジトリごとに出どころを足し、入っていた skill だけをオンにします。`skills` が入れたコピーは skllz からは消しません。代わりに、消すための `npx skills remove` のコマンドを表示します。残しておくと、同じ skill が二重に読み込まれるからです。
+
+どちらも `--dry-run` を付けると、何をするかだけを表示します。
 
 ## 使ってみる
 
