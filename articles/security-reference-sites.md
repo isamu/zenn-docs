@@ -1,5 +1,5 @@
 ---
-title: "無料で役立つセキュリティ学習サイト221選【IPA・OWASPから動画・AI・ツールまで】"
+title: "無料で役立つセキュリティ学習サイト213選【IPA・OWASPから動画・AI・ツールまで】"
 emoji: "🛡️"
 type: "tech"
 topics: ["security", "owasp", "ipa", "cybersecurity", "ctf"]
@@ -10,9 +10,10 @@ published: true
 
 この記事について:
 
-- 載せたのは、公的機関・標準化団体・オープンソース団体・セキュリティ企業・専門家本人など、**運営元がはっきりしているサイトだけ**です。まとめサイトや転載は入れていません（GitHub 上の定番リスト「awesome-○○」だけは、ツール探しの入口として載せています）
+- 載せたのは、公的機関・標準化団体・オープンソース団体・セキュリティ企業・専門家本人など、**運営元がはっきりしているサイトだけ**です。まとめサイトや転載、特定の製品・言語だけに向けた個別の資料は入れていません
 - すべて無料で使えます。一部のサービスは有料プランもありますが、無料の範囲で役立つものを選んでいます
 - すべてのリンクは、2026年12月に実際にアクセスし、ページの題名や中身がサイト名と一致することを確認しています。確認しきれなかったサイトは載せていません（ボット対策でページが開けなかった一部のニュースサイトは、そのサイトの RSS で確認しました）
+- 日本語か英語で読めるサイトに絞っています
 - 説明は各サイトが自分で掲げている目的に沿って書いています。おすすめ度のような主観的な評価は付けていません
 
 どこから見ればよいか:
@@ -69,8 +70,6 @@ published: true
   政策・組織の担当者向け。EU の脅威動向レポートやガイドラインがあります。
 - **[Canadian Centre for Cyber Security](https://www.cyber.gc.ca/)**
   組織の担当者向け。カナダ政府によるガイダンスと勧告です。
-- **[BSI（ドイツ）](https://www.bsi.bund.de/)**
-  組織の担当者向け。IT 基本保護（IT-Grundschutz）などの基準があります。
 - **[MITRE ATT&CK](https://attack.mitre.org/)**
   SOC・脅威分析の担当者向け。攻撃者の戦術と手法の知識ベースで、検知の網羅性の確認に使えます。
 - **[MITRE D3FEND](https://d3fend.mitre.org/)**
@@ -228,12 +227,6 @@ published: true
   OSS の開発者向け。オープンソースなら無料で使える診断ツールの一覧です。
 - **[Kali Linux Tools](https://www.kali.org/tools/)**
   診断担当者向け。Kali に入っているツールの一覧と使い方です。
-- **[awesome-security](https://github.com/sbilly/awesome-security)**
-  全員向け。セキュリティのツールと資料を分野別に集めた GitHub のリストです。
-- **[awesome-web-security](https://github.com/qazbnm456/awesome-web-security)**
-  Web 開発者・診断担当者向け。Web セキュリティの資料とツールのリストです。
-- **[awesome-pentest](https://github.com/enaqx/awesome-pentest)**
-  診断担当者向け。ペネトレーションテストのツールと資料のリストです。
 - **[HackTricks](https://hacktricks.wiki/)**
   診断担当者向け。攻撃手法と確認手順をまとめたリファレンスです。
 - **[PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings)**
@@ -381,10 +374,6 @@ published: true
   Web・インフラ担当者向け。DDoS や Web 攻撃の動向と技術解説です。
 - **[GitHub Security](https://github.com/security)**
   GitHub 利用者向け。GitHub の安全対策と報告窓口の入口です。
-- **[Firebase Security Rules](https://firebase.google.com/docs/rules)**
-  Firebase 開発者向け。データベースの公開設定ミスを防ぐためのルールの書き方です。
-- **[Kubernetes Security](https://kubernetes.io/docs/concepts/security/)**
-  Kubernetes 運用者向け。公式のセキュリティ概念と設定ガイドです。
 - **[Cloud Security Alliance](https://cloudsecurityalliance.org/)**
   クラウドを利用・提供する組織向け。クラウド統制のマトリクス（CCM）などがあります。
 - **[CSA ジャパン](https://www.cloudsecurityalliance.jp/)**
@@ -437,10 +426,6 @@ published: true
   開発者向け。オープンソースの脆弱性を横断して検索できるデータベースです。
 - **[Snyk Vulnerability Database](https://security.snyk.io/)**
   開発者向け。パッケージごとの脆弱性と修正版を確認できます。
-- **[Go Vulnerability Database](https://pkg.go.dev/vuln/)**
-  Go 開発者向け。Go モジュールの脆弱性情報です。
-- **[RustSec Advisory Database](https://rustsec.org/)**
-  Rust 開発者向け。クレートの脆弱性情報です。
 - **[Exploit Database](https://www.exploit-db.com/)**
   診断担当者向け。公開されている攻撃コードのアーカイブで、悪用の容易さを判断する材料になります。
 
