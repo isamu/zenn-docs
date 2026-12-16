@@ -4,6 +4,7 @@ emoji: "🛡️"
 type: "tech"
 topics: ["security", "owasp", "ipa", "cybersecurity", "ctf"]
 published: true
+publication_name: "singularity"
 ---
 
 無料で使えるセキュリティの学習サイト・情報源を、目的別にまとめました。各サイトについて「誰向けか」「どう役立つか」を1〜2行で添えています。
