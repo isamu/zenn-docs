@@ -2,8 +2,8 @@
 title: "規程の矛盾を AI に探させ、Lean で証明する ── ただし君"
 emoji: "⚖️"
 type: "tech"
-topics: ["Lean", "AI", "ClaudeCode", "形式検証", "OSS"]
-published: false
+topics: ["Lean", "AI", "ClaudeCode", "OpenAI", "形式検証"]
+published: true
 publication_name: "singularity"
 ---
 
@@ -16,7 +16,7 @@ npm install -g tadashi-kun
 tadashi-kun check 出張規程.txt
 ```
 
-- 文章を読んで論理式にするところだけ、言語モデル（Claude）を使います。
+- 文章を読んで論理式にするところだけ、言語モデル（Claude か OpenAI）を使います。
 - 矛盾を探すのは普通のプログラムで、言語モデルは使いません。
 - 見つけた矛盾、または「矛盾がない」という結果は、Lean 4 の証明として機械的に確かめます。
 
@@ -168,7 +168,7 @@ tadashi-kun doctor            # Node・言語モデル・Lean がそろってい
 tadashi-kun check 規程.docx   # 質問 → 式にする → 矛盾を探して Lean で確かめる
 ```
 
-- 言語モデルは、Claude API か Claude Code の `claude -p` を使います（`--llm api` / `--llm claude`）。Claude Code が入っていれば、追加の設定なしで動きます。
+- 言語モデルは、Claude API・Claude Code の `claude -p`・OpenAI API・Codex の `codex exec` のどれかを使います（`--llm api` / `claude` / `openai` / `codex`）。何も付けなければ、使えるものを Claude から順に探します。Claude Code か Codex が入っていれば、追加の設定なしで動きます。
 - 読める文章は、テキスト・Markdown・Web ページ（HTML）・Word（`.docx`）・PDF です。Word のチェックボックスや結合したセルも読みます。変換で文字が抜けるおそれのあるファイルは、黙って進めずに理由を出して止まります。
 - 規程だけでなく、契約書・手順書・仕様書・お知らせも扱えます。種類ごとに、気をつけて読むところ（契約書なら「どちらの当事者の決まりか」、仕様書なら「以上・未満」など）を変えます。
 - 言語モデルに条文を送る前に、読み取った条文の一覧を出して「送って進めますか？」と聞きます。
@@ -195,6 +195,26 @@ npx --yes tadashi-kun@1 check 規程.md --no-llm --yes
 :::message alert
 変わった条文だけを確かめ直す方法には、見落とすものがあります。たとえば、ほかの条文に例外を足しても、変えていない条文の読み方には例外が入らないまま残ります。大きく書き直したあとや、main に入れるとき・週に一度などは、全部を確かめ直してください。GitHub Actions の例は、両方とも [CI で調べる](https://github.com/receptron/tadashi-kun/blob/main/docs/reference.md#ci-で調べる) に載せています。
 :::
+
+## OpenAI でも動く（1.2.0）
+
+1.2.0 で、言語モデルに OpenAI も使えるようにしました。
+
+```
+tadashi-kun check 規程.md --llm openai   # OpenAI API（OPENAI_API_KEY）
+tadashi-kun check 規程.md --llm codex    # Codex の codex exec
+```
+
+- `--llm openai` は Responses API に、答えの決まった形（JSON Schema）を付けて送ります。`--model` を付けなければ `gpt-6.3-astra` を使います。`OPENAI_BASE_URL` で、互換の接続先も指せます。
+- `--llm codex` は `codex exec` を、空の一時フォルダの中で、読み取りだけ（`--sandbox read-only`）・会話を残さない（`--ephemeral`）設定で動かします。終わったら、そのフォルダを消します。
+- `--llm` を付けないときは、Anthropic の認証情報 → `claude` コマンド → `OPENAI_API_KEY` → `codex` コマンドの順に探します。今まで Claude で動いていた環境は、そのまま Claude を使います。
+- `tadashi-kun doctor` で、どれを使うかを確かめられます。
+
+:::message
+Codex はコマンドを動かせる道具です。読み取りだけの設定でも、ほかの場所のファイルを読めないわけではありません。文章の中身は指示の一部になるので、信頼できない文章を調べるときは `--llm api` か `--llm openai` を使ってください。
+:::
+
+言語モデルが変わると、同じ文章でも読み方が変わることがあります。どれを使っても、式は日本語に読み戻して人が確かめ、矛盾の判定は Lean で確かめる、という流れは同じです。
 
 ## できないこと
 
